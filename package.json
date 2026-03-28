@@ -1,0 +1,10 @@
+{
+  "name": "ecommerce-shopping-mall",
+  "version": "1.0.0",
+  "description": "全功能电商购物平台",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 - 优品商城</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="login-body">
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-logo">🛒</div>
+      <h1>优品商城</h1>
+      <p class="login-subtitle">正品低价，品质生活</p>
+
+      <!-- Tab switcher -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin">登录</button>
+        <button class="auth-tab" id="tabRegister">注册</button>
+      </div>
+
+      <!-- Login form -->
+      <form id="loginForm" class="auth-form">
+        <div class="form-group">
+          <label for="loginUsername">用户名</label>
+          <input type="text" id="loginUsername" placeholder="请输入用户名" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">密码</label>
+          <input type="password" id="loginPassword" placeholder="请输入密码" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn primary block" id="loginBtn">登 录</button>
+      </form>
+
+      <!-- Register form -->
+      <form id="registerForm" class="auth-form hidden">
+        <div class="form-group">
+          <label for="regName">昵称</label>
+          <input type="text" id="regName" placeholder="请输入昵称" required />
+        </div>
+        <div class="form-group">
+          <label for="regUsername">用户名</label>
+          <input type="text" id="regUsername" placeholder="至少3个字符" required minlength="3" />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">密码</label>
+          <input type="password" id="regPassword" placeholder="至少6位" required minlength="6" />
+        </div>
+        <div class="form-group">
+          <label for="regPhone">手机号（选填）</label>
+          <input type="tel" id="regPhone" placeholder="请输入手机号" />
+        </div>
+        <button type="submit" class="btn primary block" id="regBtn">注 册</button>
+      </form>
+
+      <div class="login-hint">
+        <p>管理员: admin / admin123</p>
+        <p>测试账号: zhangsan / 123456</p>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="/login.js"></script>
+</body>
+</html>

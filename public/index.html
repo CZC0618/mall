@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>优品商城 - 正品低价，品质生活</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="logo">🛒 优品商城</a>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="搜索商品..." />
+        <button id="searchBtn" class="search-btn">搜索</button>
+      </div>
+      <div class="header-actions">
+        <a href="#cart" class="header-link" id="headerCart">🛒 购物车<span class="cart-count hidden" id="headerCartCount">0</span></a>
+        <a href="#orders" class="header-link" id="headerOrders">📦 我的订单</a>
+        <div class="user-area" id="userArea">
+          <a href="/login" class="header-link" id="loginLink">登录/注册</a>
+          <div class="user-menu hidden" id="userMenu">
+            <span class="user-name" id="headerUserName"></span>
+            <button class="logout-btn" id="logoutBtn">退出</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Category Bar -->
+  <nav class="category-bar" id="categoryBar"></nav>
+
+  <!-- Main Content -->
+  <main class="main-content" id="mainContent"></main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h4>购物指南</h4>
+        <p>购物流程</p><p>支付方式</p><p>配送说明</p>
+      </div>
+      <div class="footer-col">
+        <h4>售后服务</h4>
+        <p>退换货政策</p><p>价格保护</p><p>退款说明</p>
+      </div>
+      <div class="footer-col">
+        <h4>关于我们</h4>
+        <p>联系客服</p><p>商家入驻</p><p>合作伙伴</p>
+      </div>
+      <div class="footer-col">
+        <h4>友情链接</h4>
+        <p>优品商城 &copy; 2026</p>
+        <p>仅供演示用途</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Modal -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle"></h3>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
