@@ -9,7 +9,7 @@ set -e
 
 APP_NAME="ecommerce-shopping-mall"
 APP_ENTRY="server.js"
-PORT="${PORT:-3001}"
+PORT="${PORT:-80}"
 
 # 颜色输出
 GREEN='\033[0;32m'
