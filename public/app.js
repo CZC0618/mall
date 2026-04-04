@@ -334,16 +334,30 @@ async function renderCart() {
       '<option value="' + a.id + '"' + (a.isDefault ? " selected" : "") + '>' + escHtml(a.name) + ' ' + a.phone + ' - ' + escHtml(a.province + a.city + a.detail) + '</option>'
     ).join("");
 
+    const defaultAddr = addresses.find((a) => a.isDefault) || addresses[0];
+
     main.innerHTML =
       '<div class="section"><div class="section-header"><h2>我的购物车</h2><span class="more">共 ' + cart.length + ' 件商品</span></div></div>' +
       '<div class="cart-page">' +
       '<div class="cart-header-row"><div></div><div>商品信息</div><div>单价</div><div>数量</div><div>小计</div><div>操作</div></div>' +
       rows +
+      '<div class="cart-address-section" style="margin:16px 0;padding:16px;border:1px solid var(--border);border-radius:var(--radius);background:#fafafa;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+      '<h3 style="margin:0;font-size:15px;">📍 收货地址</h3>' +
+      '<button class="btn sm outline-primary" id="cartAddAddrBtn">+ 新增地址</button>' +
+      '</div>' +
+      (addresses.length ?
+        '<select id="checkoutAddr" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font-size:14px;">' +
+        addrOptions + '</select>' +
+        '<div id="selectedAddrDetail" style="margin-top:8px;color:var(--muted);font-size:13px;">' +
+        (defaultAddr ? escHtml(defaultAddr.name + ' ' + defaultAddr.phone + ' - ' + defaultAddr.province + defaultAddr.city + (defaultAddr.district || '') + ' ' + defaultAddr.detail) : '') +
+        '</div>' :
+        '<div style="color:#e74c3c;padding:8px 0;">⚠️ 您还没有收货地址，请先添加收货地址</div>'
+      ) +
+      '</div>' +
       '<div class="cart-footer">' +
-      '<select id="checkoutAddr" style="border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:13px;max-width:300px;">' +
-      '<option value="">选择收货地址</option>' + addrOptions + '</select>' +
       '<div class="total-label">应付总额：<span class="total-amount"><small>¥</small>' + total.toFixed(2) + '</span></div>' +
-      '<button class="btn primary" id="checkoutBtn" style="padding:12px 40px;font-size:16px;">提交订单</button>' +
+      '<button class="btn primary' + (!addresses.length ? ' disabled' : '') + '" id="checkoutBtn" style="padding:12px 40px;font-size:16px;"' + (!addresses.length ? ' disabled' : '') + '>提交订单</button>' +
       '</div></div>';
 
     // Quantity +/-
@@ -374,12 +388,22 @@ async function renderCart() {
 
     // Checkout
     document.getElementById("checkoutBtn").addEventListener("click", async () => {
-      const addrId = document.getElementById("checkoutAddr").value;
+      const addrSelect = document.getElementById("checkoutAddr");
+      if (!addrSelect || !addrSelect.value) {
+        showToast("请先选择收货地址");
+        return;
+      }
+      const addrId = addrSelect.value;
       try {
-        const order = await request("/api/orders/checkout", { method: "POST", body: JSON.stringify({ addressId: addrId || undefined }) });
+        const order = await request("/api/orders/checkout", { method: "POST", body: JSON.stringify({ addressId: addrId }) });
         showToast("订单已提交！");
         location.hash = "#orders";
       } catch (err) { showToast(err.message); }
+    });
+
+    // Add address from cart page
+    document.getElementById("cartAddAddrBtn").addEventListener("click", () => {
+      showAddressForm(null, function() { renderCart(); });
     });
   } catch (err) { main.innerHTML = '<div class="empty-state"><div class="empty-icon">😵</div><h3>加载失败</h3></div>'; }
 }
@@ -527,7 +551,7 @@ async function renderAddresses() {
   } catch (err) { main.innerHTML = '<div class="empty-state">加载失败</div>'; }
 }
 
-function showAddressForm(addr) {
+function showAddressForm(addr, onSave) {
   const isEdit = !!addr;
   showModal(isEdit ? "编辑地址" : "新增地址",
     '<form id="addrForm" class="modal-form">' +
@@ -552,7 +576,9 @@ function showAddressForm(addr) {
     try {
       if (isEdit) await request("/api/addresses/" + addr.id, { method: "PUT", body: JSON.stringify(payload) });
       else await request("/api/addresses", { method: "POST", body: JSON.stringify(payload) });
-      hideModal(); showToast("保存成功"); renderAddresses();
+      hideModal(); showToast("保存成功");
+      if (onSave) onSave();
+      else renderAddresses();
     } catch (err) { showToast(err.message); }
   });
 }
