@@ -33,9 +33,9 @@ function showModal(title, html) {
 function hideModal() { document.getElementById("modalOverlay").classList.add("hidden"); }
 
 function escHtml(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
-function formatPrice(p) { return "¥" + Number(p).toFixed(2); }
+function formatPrice(p) { return Number(p).toFixed(0) + " 积分"; }
 function getStatusClass(s) {
-  if (s === "待付款") return "pending";
+  if (s === "待兑换" || s === "待付款") return "pending";
   if (s === "待发货") return "paid";
   if (s === "已发货") return "shipped";
   if (s === "已完成") return "done";
@@ -168,8 +168,8 @@ async function renderHome() {
     const newest = [...products].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 8);
 
     main.innerHTML =
-      '<div class="banner"><h2>优品商城 春季大促</h2><p>精选好物，低至3折起，新人专享优惠</p>' +
-      '<a href="#shop" class="banner-btn">立即抢购</a></div>' +
+      '<div class="banner"><h2>员工福利商城</h2><p>企业员工专属积分福利，优选好物随心兑</p>' +
+      '<a href="#shop" class="banner-btn">立即兑换</a></div>' +
 
       '<div class="section"><div class="section-header"><h2>热卖爆款</h2><a href="#shop" class="more">查看全部 &gt;</a></div>' +
       '<div class="product-grid">' + hot.map(productCardHtml).join("") + '</div></div>' +
@@ -195,8 +195,8 @@ async function renderShop() {
     const sortBtns = [
       { key: "", label: "综合" },
       { key: "sales", label: "销量" },
-      { key: "price_asc", label: "价格↑" },
-      { key: "price_desc", label: "价格↓" },
+      { key: "price_asc", label: "积分↑" },
+      { key: "price_desc", label: "积分↓" },
       { key: "newest", label: "最新" }
     ];
 
@@ -227,8 +227,8 @@ function productCardHtml(p) {
     (tags.length ? '<div class="tag-list">' + tags.map((t) => '<span class="tag ' + tagClass(t) + '">' + escHtml(t) + '</span>').join("") + '</div>' : '') +
     '</div><div class="info">' +
     '<div class="name">' + escHtml(p.name) + '</div>' +
-    '<div class="price-row"><span class="price"><small>¥</small>' + Number(p.price).toFixed(2) + '</span>' +
-    (p.originalPrice > p.price ? '<span class="original-price">¥' + Number(p.originalPrice).toFixed(2) + '</span>' : '') + '</div>' +
+    '<div class="price-row"><span class="price">' + Number(p.price).toFixed(0) + '积分</span>' +
+    (p.originalPrice > p.price ? '<span class="original-price">原需 ' + Number(p.originalPrice).toFixed(0) + '积分</span>' : '') + '</div>' +
     '<div class="sales">已售 ' + (p.sales || 0) + ' 件</div>' +
     '</div></div>';
 }
@@ -252,13 +252,13 @@ async function showProductDetail(pid) {
       '<div class="pd-right">' +
       '<div class="pd-name">' + escHtml(p.name) + '</div>' +
       '<div class="pd-desc">' + escHtml(p.description) + '</div>' +
-      '<div class="pd-price-box"><span class="pd-price"><small>¥</small>' + Number(p.price).toFixed(2) + '</span>' +
-      (p.originalPrice > p.price ? '<span class="pd-original">¥' + Number(p.originalPrice).toFixed(2) + '</span>' : '') + '</div>' +
+      '<div class="pd-price-box"><span class="pd-price">' + Number(p.price).toFixed(0) + ' 积分</span>' +
+      (p.originalPrice > p.price ? '<span class="pd-original">原需 ' + Number(p.originalPrice).toFixed(0) + ' 积分</span>' : '') + '</div>' +
       '<div class="pd-meta"><span>分类: ' + escHtml((p.category || {}).name || "-") + '</span><span>库存: ' + p.stock + '</span><span>销量: ' + p.sales + '</span></div>' +
       '<div class="pd-qty"><span>数量</span><div class="qty-control"><button id="pdMinus">-</button><input type="number" id="pdQty" value="1" min="1" max="' + p.stock + '" /><button id="pdPlus">+</button></div></div>' +
       '<div class="pd-actions">' +
       '<button class="btn primary" id="pdAddCart">加入购物车</button>' +
-      '<button class="btn outline-primary" id="pdBuyNow">立即购买</button>' +
+      '<button class="btn outline-primary" id="pdBuyNow">立即兑换</button>' +
       '</div></div></div>' +
 
       '<div class="pd-reviews"><h4>用户评价（' + (p.reviews || []).length + '）</h4>' +
@@ -356,7 +356,7 @@ async function renderCart() {
       ) +
       '</div>' +
       '<div class="cart-footer">' +
-      '<div class="total-label">应付总额：<span class="total-amount"><small>¥</small>' + total.toFixed(2) + '</span></div>' +
+      '<div class="total-label">所需积分：<span class="total-amount">' + total.toFixed(0) + ' 积分</span></div>' +
       '<button class="btn primary' + (!addresses.length ? ' disabled' : '') + '" id="checkoutBtn" style="padding:12px 40px;font-size:16px;"' + (!addresses.length ? ' disabled' : '') + '>提交订单</button>' +
       '</div></div>';
 
@@ -414,7 +414,7 @@ async function renderOrders(filterStatus) {
   main.innerHTML = '<div class="loading">加载中...</div>';
   try {
     const orders = await request("/api/orders");
-    const tabs = ["全部", "待付款", "待发货", "已发货", "已完成", "已取消"];
+    const tabs = ["全部", "待兑换", "待发货", "已发货", "已完成", "已取消"];
     const filtered = filterStatus && filterStatus !== "全部" ? orders.filter((o) => o.status === filterStatus) : orders;
 
     main.innerHTML =
@@ -437,7 +437,7 @@ async function renderOrders(filterStatus) {
           '<div style="display:flex;align-items:center;gap:12px;">' +
           '<span class="order-total">合计: <strong>' + formatPrice(o.totalAmount) + '</strong></span>' +
           '<div class="order-actions">' +
-          (o.status === "待付款" ? '<button class="btn sm primary pay-btn" data-oid="' + o.id + '">立即付款</button><button class="btn sm cancel-btn" data-oid="' + o.id + '">取消订单</button>' : '') +
+          ((o.status === "待兑换" || o.status === "待付款") ? '<button class="btn sm primary pay-btn" data-oid="' + o.id + '">立即兑换</button><button class="btn sm cancel-btn" data-oid="' + o.id + '">取消订单</button>' : '') +
           (o.status === "已发货" ? '<button class="btn sm primary confirm-btn" data-oid="' + o.id + '">确认收货</button>' : '') +
           (o.status === "已完成" ? '<button class="btn sm outline-primary review-btn" data-oid="' + o.id + '">去评价</button>' : '') +
           '</div></div>' +
@@ -454,7 +454,7 @@ async function renderOrders(filterStatus) {
     // Pay
     main.querySelectorAll(".pay-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        try { await request("/api/orders/pay", { method: "POST", body: JSON.stringify({ orderId: btn.dataset.oid }) }); showToast("付款成功！"); renderOrders(filterStatus); } catch (e) { showToast(e.message); }
+        try { await request("/api/orders/pay", { method: "POST", body: JSON.stringify({ orderId: btn.dataset.oid }) }); showToast("兑换成功！"); renderOrders(filterStatus); } catch (e) { showToast(e.message); }
       });
     });
 

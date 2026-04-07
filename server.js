@@ -338,7 +338,7 @@ async function handleApi(req, res, url) {
     const orderId = generateId("ORD", store.orders);
     const order = {
       id: orderId, orderNo: generateOrderNo(), userId: user.id,
-      status: "待付款", totalAmount: Math.round(totalAmount * 100) / 100,
+      status: "待兑换", totalAmount: Math.round(totalAmount * 100) / 100,
       items: orderItems, address: addressSnapshot, createdAt: new Date().toISOString()
     };
     store.orders.push(order);
@@ -352,7 +352,7 @@ async function handleApi(req, res, url) {
     const body = await parseBody(req);
     const order = store.orders.find((o) => o.id === body.orderId && o.userId === user.id);
     if (!order) { sendJson(res, 404, { message: "订单不存在" }); return true; }
-    if (order.status !== "待付款") { sendJson(res, 400, { message: "订单状态不允许付款" }); return true; }
+    if (order.status !== "待兑换" && order.status !== "待付款") { sendJson(res, 400, { message: "订单状态不允许兑换" }); return true; }
     order.status = "待发货";
     order.paidAt = new Date().toISOString();
     writeStore(store);
@@ -364,7 +364,7 @@ async function handleApi(req, res, url) {
     const body = await parseBody(req);
     const order = store.orders.find((o) => o.id === body.orderId && o.userId === user.id);
     if (!order) { sendJson(res, 404, { message: "订单不存在" }); return true; }
-    if (order.status !== "待付款") { sendJson(res, 400, { message: "仅待付款订单可取消" }); return true; }
+    if (order.status !== "待兑换" && order.status !== "待付款") { sendJson(res, 400, { message: "仅待兑换订单可取消" }); return true; }
     order.status = "已取消";
     for (const item of order.items) {
       const product = store.products.find((p) => p.id === item.productId);
@@ -510,7 +510,7 @@ async function handleApi(req, res, url) {
     const body = await parseBody(req);
     const order = store.orders.find((o) => o.id === id);
     if (!order) { sendJson(res, 404, { message: "订单不存在" }); return true; }
-    const allowed = new Set(["待付款", "待发货", "已发货", "已完成", "已取消"]);
+    const allowed = new Set(["待兑换", "待付款", "待发货", "已发货", "已完成", "已取消"]);
     if (!allowed.has(body.status)) { sendJson(res, 400, { message: "非法状态" }); return true; }
     order.status = body.status;
     writeStore(store);
@@ -553,5 +553,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log("🛒 电商购物平台运行在 http://localhost:" + PORT);
+  console.log("🎁 员工福利商城运行在 http://localhost:" + PORT);
 });

@@ -1,7 +1,7 @@
 {
   "name": "ecommerce-shopping-mall",
   "version": "1.0.0",
-  "description": "全功能电商购物平台",
+  "description": "员工内部积分福利商城",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
